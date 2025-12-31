@@ -1,98 +1,235 @@
-<p align="center">
-  <a href="http://nestjs.com/" target="blank"><img src="https://nestjs.com/img/logo-small.svg" width="120" alt="Nest Logo" /></a>
-</p>
+```md
+# 📈 Projeto de Predição Simples com NestJS + Python + IA
 
-[circleci-image]: https://img.shields.io/circleci/build/github/nestjs/nest/master?token=abc123def456
-[circleci-url]: https://circleci.com/gh/nestjs/nest
+## 📌 Visão Geral
 
-  <p align="center">A progressive <a href="http://nodejs.org" target="_blank">Node.js</a> framework for building efficient and scalable server-side applications.</p>
-    <p align="center">
-<a href="https://www.npmjs.com/~nestjscore" target="_blank"><img src="https://img.shields.io/npm/v/@nestjs/core.svg" alt="NPM Version" /></a>
-<a href="https://www.npmjs.com/~nestjscore" target="_blank"><img src="https://img.shields.io/npm/l/@nestjs/core.svg" alt="Package License" /></a>
-<a href="https://www.npmjs.com/~nestjscore" target="_blank"><img src="https://img.shields.io/npm/dm/@nestjs/common.svg" alt="NPM Downloads" /></a>
-<a href="https://circleci.com/gh/nestjs/nest" target="_blank"><img src="https://img.shields.io/circleci/build/github/nestjs/nest/master" alt="CircleCI" /></a>
-<a href="https://discord.gg/G7Qnnhy" target="_blank"><img src="https://img.shields.io/badge/discord-online-brightgreen.svg" alt="Discord"/></a>
-<a href="https://opencollective.com/nest#backer" target="_blank"><img src="https://opencollective.com/nest/backers/badge.svg" alt="Backers on Open Collective" /></a>
-<a href="https://opencollective.com/nest#sponsor" target="_blank"><img src="https://opencollective.com/nest/sponsors/badge.svg" alt="Sponsors on Open Collective" /></a>
-  <a href="https://paypal.me/kamilmysliwiec" target="_blank"><img src="https://img.shields.io/badge/Donate-PayPal-ff3f59.svg" alt="Donate us"/></a>
-    <a href="https://opencollective.com/nest#sponsor"  target="_blank"><img src="https://img.shields.io/badge/Support%20us-Open%20Collective-41B883.svg" alt="Support us"></a>
-  <a href="https://twitter.com/nestframework" target="_blank"><img src="https://img.shields.io/twitter/follow/nestframework.svg?style=social&label=Follow" alt="Follow us on Twitter"></a>
-</p>
-  <!--[![Backers on Open Collective](https://opencollective.com/nest/backers/badge.svg)](https://opencollective.com/nest#backer)
-  [![Sponsors on Open Collective](https://opencollective.com/nest/sponsors/badge.svg)](https://opencollective.com/nest#sponsor)-->
+Este projeto demonstra, de forma **simples e didática**, como integrar:
 
-## Description
+- **NestJS (TypeScript)** → Orquestração da aplicação e API principal  
+- **Python** → Treinamento e execução de um modelo de IA preditiva  
+- **IA Preditiva** → Uso de regressão linear para estimar valores futuros  
 
-[Nest](https://github.com/nestjs/nest) framework TypeScript starter repository.
+O objetivo é **entender o conceito de predição**, não criar um modelo complexo.
 
-## Project setup
+---
 
-```bash
-$ npm install
+## 🎯 Objetivo do Projeto
+
+Criar um fluxo completo onde:
+
+1. Um modelo de IA é treinado em Python  
+2. Esse modelo aprende um padrão a partir de dados históricos  
+3. O modelo é exposto via uma API (FastAPI)  
+4. O NestJS consome essa API  
+5. O usuário recebe uma previsão através de um endpoint simples  
+
+---
+
+## 🧠 O Que é Predição?
+
+Predição é o processo de **estimar um valor futuro** com base em dados passados.
+
+Neste projeto, o modelo aprende a relação entre:
+
 ```
 
-## Compile and run the project
+Dia → Valor
 
-```bash
-# development
-$ npm run start
+````
 
-# watch mode
-$ npm run start:dev
+Exemplo de dados utilizados:
 
-# production mode
-$ npm run start:prod
+| Dia | Valor |
+|----|------|
+| 1  | 10   |
+| 2  | 12   |
+| 3  | 14   |
+| 4  | 16   |
+
+A partir desses dados, o modelo aprende um padrão de crescimento linear e passa a estimar valores futuros.
+
+---
+
+## 🐍 Python — Treinamento do Modelo Preditivo
+
+Nesta etapa, o Python é responsável por **ensinar o modelo** a reconhecer padrões.
+
+### Tecnologias
+- Python
+- NumPy
+- Scikit-learn
+- Joblib
+
+### Código de Treinamento
+
+```python
+from sklearn.linear_model import LinearRegression
+import numpy as np
+import joblib
+
+X = np.array([[1], [2], [3], [4]])
+y = np.array([10, 12, 14, 16])
+
+model = LinearRegression()
+model.fit(X, y)
+
+joblib.dump(model, "model.pkl")
+````
+
+### Explicação
+
+* `X` representa os dias
+* `y` representa os valores
+* O modelo aprende a relação matemática entre eles
+* O resultado do aprendizado é salvo em `model.pkl`
+
+---
+
+## 🚀 Python — API de Predição (FastAPI)
+
+Após o treinamento, o modelo é exposto através de uma API.
+
+### Código da API
+
+```python
+from fastapi import FastAPI
+from pydantic import BaseModel
+import joblib
+
+app = FastAPI()
+model = joblib.load("model.pkl")
+
+class PredictInput(BaseModel):
+    day: int
+
+@app.post("/predict")
+def predict(data: PredictInput):
+    prediction = model.predict([[data.day]])
+    return {
+        "day": data.day,
+        "prediction": float(prediction[0])
+    }
 ```
 
-## Run tests
+### Funcionamento da API
 
-```bash
-# unit tests
-$ npm run test
+* Recebe um valor de entrada (`day`)
+* Usa o modelo treinado para calcular a previsão
+* Retorna o resultado em JSON
 
-# e2e tests
-$ npm run test:e2e
+---
 
-# test coverage
-$ npm run test:cov
+## 🌐 NestJS — Integração com a IA
+
+O NestJS atua como **orquestrador da aplicação**, conectando o usuário à IA.
+
+### Service de Predição
+
+```ts
+import { Injectable } from '@nestjs/common';
+import axios from 'axios';
+
+@Injectable()
+export class PredictionService {
+  async predict(day: number): Promise<number> {
+    const response = await axios.post(
+      'http://127.0.0.1:8000/predict',
+      { day },
+      {
+        headers: {
+          'Content-Type': 'application/json',
+        },
+      },
+    );
+
+    return response.data.prediction;
+  }
+}
 ```
 
-## Deployment
+### Responsabilidade do Service
 
-When you're ready to deploy your NestJS application to production, there are some key steps you can take to ensure it runs as efficiently as possible. Check out the [deployment documentation](https://docs.nestjs.com/deployment) for more information.
+* Enviar dados para a API Python
+* Receber a previsão
+* Isolar a lógica de integração com a IA
 
-If you are looking for a cloud-based platform to deploy your NestJS application, check out [Mau](https://mau.nestjs.com), our official platform for deploying NestJS applications on AWS. Mau makes deployment straightforward and fast, requiring just a few simple steps:
+---
 
-```bash
-$ npm install -g @nestjs/mau
-$ mau deploy
+## 🎮 Controller de Predição
+
+```ts
+import { Controller, Get, Query } from '@nestjs/common';
+import { PredictionService } from './prediction.service';
+
+@Controller('prediction')
+export class PredictionController {
+  constructor(private service: PredictionService) {}
+
+  @Get()
+  async getPrediction(@Query('day') day: number) {
+    const result = await this.service.predict(Number(day));
+    return { predictedValue: result };
+  }
+}
 ```
 
-With Mau, you can deploy your application in just a few clicks, allowing you to focus on building features rather than managing infrastructure.
+### Função do Controller
 
-## Resources
+* Receber requisições HTTP
+* Ler parâmetros da URL
+* Acionar o serviço de predição
+* Retornar a resposta ao cliente
 
-Check out a few resources that may come in handy when working with NestJS:
+---
 
-- Visit the [NestJS Documentation](https://docs.nestjs.com) to learn more about the framework.
-- For questions and support, please visit our [Discord channel](https://discord.gg/G7Qnnhy).
-- To dive deeper and get more hands-on experience, check out our official video [courses](https://courses.nestjs.com/).
-- Deploy your application to AWS with the help of [NestJS Mau](https://mau.nestjs.com) in just a few clicks.
-- Visualize your application graph and interact with the NestJS application in real-time using [NestJS Devtools](https://devtools.nestjs.com).
-- Need help with your project (part-time to full-time)? Check out our official [enterprise support](https://enterprise.nestjs.com).
-- To stay in the loop and get updates, follow us on [X](https://x.com/nestframework) and [LinkedIn](https://linkedin.com/company/nestjs).
-- Looking for a job, or have a job to offer? Check out our official [Jobs board](https://jobs.nestjs.com).
+## 🔁 Fluxo Completo da Predição
 
-## Support
+```
+Cliente
+  ↓
+NestJS Controller
+  ↓
+NestJS Service
+  ↓
+API Python (FastAPI)
+  ↓
+Modelo Preditivo
+  ↓
+Resposta JSON
+```
 
-Nest is an MIT-licensed open source project. It can grow thanks to the sponsors and support by the amazing backers. If you'd like to join them, please [read more here](https://docs.nestjs.com/support).
+---
 
-## Stay in touch
+## 🧩 Conceitos Demonstrados
 
-- Author - [Kamil Myśliwiec](https://twitter.com/kammysliwiec)
-- Website - [https://nestjs.com](https://nestjs.com/)
-- Twitter - [@nestframework](https://twitter.com/nestframework)
+* Integração entre NestJS e Python
+* IA preditiva baseada em dados
+* Separação de responsabilidades
+* Comunicação entre serviços via HTTP
+* Uso de modelos treinados
 
-## License
+---
 
-Nest is [MIT licensed](https://github.com/nestjs/nest/blob/master/LICENSE).
+## 🚀 Possíveis Evoluções
+
+* Uso de dados reais
+* Visualização gráfica
+* Validação com DTOs
+* Re-treinamento do modelo
+* Cache e performance
+* Containerização com Docker
+
+---
+
+## 🏁 Conclusão
+
+Este projeto mostra que **IA preditiva pode ser simples e funcional**.
+
+Com poucos arquivos, foi possível:
+
+* Treinar um modelo
+* Criar uma API de predição
+* Integrar com um backend moderno
+* Entender o fluxo completo de uma predição
+
+Este é o primeiro passo para sistemas inteligentes mais avançados.
